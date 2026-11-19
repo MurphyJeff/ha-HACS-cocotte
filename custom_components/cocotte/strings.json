@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🐔 1/3 · Ta basse-cour",
+        "description": "Combien de cocottes ? Compte toutes les poules (même la vieille qui ne pond plus et fait la loi), puis celles qui pondent vraiment.",
+        "data": {
+          "nom": "Nom du poulailler",
+          "poules": "Nombre de poules",
+          "pondeuses": "Dont pondeuses (hors vieilles retraitées et poules en mue)"
+        }
+      },
+      "feed": {
+        "title": "🌾 2/3 · Le grain",
+        "description": "Une ration de 90 g par poule et par jour est un bon point de départ si elles picorent dehors. Cocotte apprendra la vraie consommation à chaque nouveau sac.",
+        "data": {
+          "sac_kg": "Poids d'un sac de grain",
+          "prix_sac": "Prix d'un sac",
+          "grammes_par_poule": "Ration de départ par poule et par jour"
+        }
+      },
+      "start": {
+        "title": "🥚 3/3 · Point de départ",
+        "description": "Si tu connais la date d'ouverture du sac en cours, Cocotte peut déjà estimer ce qu'il reste. Sinon, laisse vide : tout commencera au prochain sac.",
+        "data": {
+          "dernier_sac": "Date d'ouverture du sac en cours"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cocotte",
+        "menu_options": {
+          "settings": "Réglages",
+          "journal": "Nettoyer le journal"
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "data": {
+          "poules": "Nombre de poules",
+          "pondeuses": "Dont pondeuses (hors vieilles retraitées et poules en mue)",
+          "sac_kg": "Poids d'un sac de grain",
+          "prix_sac": "Prix d'un sac",
+          "grammes_par_poule": "Ration de départ par poule et par jour",
+          "grain_alerte_jours": "Alerte grain sous (jours)",
+          "vermifuge_jours": "Intervalle entre deux vermifuges",
+          "debut_saison": "Mois de début de saison"
+        }
+      },
+      "journal": {
+        "title": "Nettoyer le journal",
+        "description": "Coche les entrées à supprimer : tout est recalculé.",
+        "data": {
+          "supprimer": "Entrées à supprimer"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "eggs_today": {
+        "name": "Œufs aujourd'hui"
+      },
+      "eggs_week": {
+        "name": "Œufs 7 jours"
+      },
+      "eggs_month": {
+        "name": "Œufs 30 jours"
+      },
+      "eggs_season": {
+        "name": "Œufs de la saison"
+      },
+      "eggs_total": {
+        "name": "Œufs au total"
+      },
+      "laying_rate": {
+        "name": "Ponte"
+      },
+      "feed_left": {
+        "name": "Grain restant"
+      },
+      "feed_days": {
+        "name": "Autonomie en grain"
+      },
+      "feed_next_bag": {
+        "name": "Prochain sac de grain"
+      },
+      "cost_per_egg": {
+        "name": "Coût par œuf"
+      },
+      "expenses_season": {
+        "name": "Dépenses de la saison"
+      },
+      "next_deworm": {
+        "name": "Prochain vermifuge"
+      },
+      "hens": {
+        "name": "Poules"
+      },
+      "journal": {
+        "name": "Journal"
+      }
+    },
+    "binary_sensor": {
+      "feed_low": {
+        "name": "Grain bas"
+      },
+      "deworm_due": {
+        "name": "Vermifuge à faire"
+      }
+    }
+  },
+  "services": {
+    "oeufs": {
+      "name": "Œufs ramassés",
+      "description": "Note un ramassage (même groupé sur plusieurs jours).",
+      "fields": {
+        "nombre": {
+          "name": "Nombre d'œufs"
+        },
+        "when": {
+          "name": "Date"
+        }
+      }
+    },
+    "nouveau_sac": {
+      "name": "Nouveau sac de grain",
+      "description": "Un sac vient d'être ouvert : Cocotte apprend la consommation réelle.",
+      "fields": {
+        "kg": {
+          "name": "Poids"
+        },
+        "prix": {
+          "name": "Prix"
+        },
+        "when": {
+          "name": "Date"
+        }
+      }
+    },
+    "depense": {
+      "name": "Dépense",
+      "description": "Grillage, abreuvoir, paille… tout ce qui finit dans le coût de l'œuf.",
+      "fields": {
+        "categorie": {
+          "name": "Catégorie"
+        },
+        "montant": {
+          "name": "Montant"
+        },
+        "libelle": {
+          "name": "Libellé"
+        },
+        "when": {
+          "name": "Date"
+        }
+      }
+    },
+    "soin": {
+      "name": "Soin",
+      "description": "Vermifuge, antiparasitaire, vaccin…",
+      "fields": {
+        "type": {
+          "name": "Type"
+        },
+        "produit": {
+          "name": "Produit"
+        },
+        "prix": {
+          "name": "Prix"
+        },
+        "when": {
+          "name": "Date"
+        }
+      }
+    },
+    "basse_cour": {
+      "name": "Changement dans la basse-cour",
+      "description": "Arrivée, départ, mue, retraite d'une pondeuse.",
+      "fields": {
+        "poules": {
+          "name": "Poules"
+        },
+        "pondeuses": {
+          "name": "Pondeuses"
+        },
+        "note": {
+          "name": "Note"
+        },
+        "when": {
+          "name": "Date"
+        }
+      }
+    },
+    "annuler": {
+      "name": "Annuler la dernière saisie",
+      "description": "Oups."
+    },
+    "supprimer": {
+      "name": "Supprimer une entrée",
+      "description": "Supprime une entrée du journal par son identifiant.",
+      "fields": {
+        "entry_id": {
+          "name": "Identifiant"
+        }
+      }
+    },
+    "journal": {
+      "name": "Journal",
+      "description": "Renvoie le journal.",
+      "fields": {
+        "limit": {
+          "name": "Nombre d'entrées"
+        }
+      }
+    }
+  },
+  "selector": {
+    "categorie": {
+      "options": {
+        "grain": "Grain",
+        "soins": "Soins / médicaments",
+        "equipement": "Équipement",
+        "autre": "Autre"
+      }
+    },
+    "soin": {
+      "options": {
+        "vermifuge": "Vermifuge",
+        "antiparasitaire": "Antiparasitaire",
+        "vaccin": "Vaccin",
+        "autre": "Autre"
+      }
+    }
+  }
+}

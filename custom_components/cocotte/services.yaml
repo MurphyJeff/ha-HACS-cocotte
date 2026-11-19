@@ -1,0 +1,82 @@
+oeufs:
+  fields:
+    nombre:
+      required: true
+      selector:
+        number: {min: 0, max: 500, mode: box, unit_of_measurement: œufs}
+    when:
+      selector:
+        datetime:
+nouveau_sac:
+  fields:
+    kg:
+      selector:
+        number: {min: 0.5, max: 100, step: 0.5, mode: box, unit_of_measurement: kg}
+    prix:
+      selector:
+        number: {min: 0, max: 500, step: 0.01, mode: box, unit_of_measurement: "€"}
+    when:
+      selector:
+        datetime:
+depense:
+  fields:
+    categorie:
+      required: true
+      selector:
+        select:
+          options: [grain, soins, equipement, autre]
+          translation_key: categorie
+    montant:
+      required: true
+      selector:
+        number: {min: 0, max: 20000, step: 0.01, mode: box, unit_of_measurement: "€"}
+    libelle:
+      required: true
+      selector:
+        text:
+    when:
+      selector:
+        datetime:
+soin:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [vermifuge, antiparasitaire, vaccin, autre]
+          translation_key: soin
+    produit:
+      selector:
+        text:
+    prix:
+      selector:
+        number: {min: 0, max: 500, step: 0.01, mode: box, unit_of_measurement: "€"}
+    when:
+      selector:
+        datetime:
+basse_cour:
+  fields:
+    poules:
+      selector:
+        number: {min: 0, max: 500, mode: box}
+    pondeuses:
+      selector:
+        number: {min: 0, max: 500, mode: box}
+    note:
+      selector:
+        text:
+    when:
+      selector:
+        datetime:
+annuler:
+supprimer:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+journal:
+  fields:
+    limit:
+      selector:
+        number: {min: 1, max: 1000, mode: box}

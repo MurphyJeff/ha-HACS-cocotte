@@ -1,0 +1,102 @@
+blueprint:
+  name: Cocotte — notifications
+  description: >
+    Rappel du soir pour ramasser les œufs (on répond avec le nombre, directement dans la
+    notification), alerte grain bas et rappel du vermifuge, avec confirmation et bouton « Annuler »
+    après chaque saisie.
+  domain: automation
+  input:
+    notify_main:
+      name: Service de notification principal
+      description: "Exemple : notify.mobile_app_mon_telephone"
+      selector: {text: {}}
+    notify_other:
+      name: Second service (facultatif)
+      default: ""
+      selector: {text: {}}
+    eggs_today:
+      name: Capteur « Œufs aujourd'hui »
+      selector: {entity: {integration: cocotte, domain: sensor}}
+    eggs_reminder:
+      name: Rappel des œufs (décalage par rapport au coucher du soleil)
+      default: "-00:45:00"
+      selector: {text: {}}
+
+mode: queued
+max: 10
+
+variables:
+  targets: >
+    {{ [ notify_main ] + ([ notify_other ] if notify_other else []) }}
+  notify_main: !input notify_main
+  notify_other: !input notify_other
+  eggs_today: !input eggs_today
+
+triggers:
+  - trigger: sun
+    event: sunset
+    offset: !input eggs_reminder
+    id: soir
+  - trigger: event
+    event_type: cocotte_event
+    id: event
+  - trigger: event
+    event_type: mobile_app_notification_action
+    id: action
+
+actions:
+  - choose:
+      - conditions: "{{ trigger.id == 'soir' and states(eggs_today) | int(0) == 0 }}"
+        sequence:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  data:
+                    title: "🥚 Les cocottes ont travaillé ?"
+                    message: "Va ramasser les œufs avant la nuit (et réponds avec le nombre)."
+                    data:
+                      tag: cocotte_oeufs
+                      actions:
+                        - action: COCOTTE_OEUFS
+                          title: "🥚 Nombre ramassé"
+                          behavior: textInput
+                        - action: COCOTTE_OEUFS_0
+                          title: "Grève des poules (0)"
+      - conditions: "{{ trigger.id == 'event' and trigger.event.data.type == 'entry_added' }}"
+        sequence:
+          - action: "{{ notify_main }}"
+            data:
+              title: "🐔 Cocotte"
+              message: "{{ trigger.event.data.summary }}"
+              data:
+                tag: cocotte_saisie
+                actions:
+                  - action: COCOTTE_ANNULER
+                    title: "↩️ Annuler"
+      - conditions: "{{ trigger.id == 'event' and trigger.event.data.type in ['grain_low', 'deworm_due'] }}"
+        sequence:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  data:
+                    title: "{{ '🌾 Grain' if trigger.event.data.type == 'grain_low' else '🪱 Vermifuge' }}"
+                    message: "{{ trigger.event.data.message }}"
+      - conditions: "{{ trigger.id == 'action' and trigger.event.data.action == 'COCOTTE_OEUFS' }}"
+        sequence:
+          - action: cocotte.oeufs
+            data:
+              nombre: "{{ trigger.event.data.reply_text | int(0) }}"
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  data: {message: clear_notification, data: {tag: cocotte_oeufs}}
+      - conditions: "{{ trigger.id == 'action' and trigger.event.data.action == 'COCOTTE_OEUFS_0' }}"
+        sequence:
+          - action: cocotte.oeufs
+            data: {nombre: 0}
+      - conditions: "{{ trigger.id == 'action' and trigger.event.data.action == 'COCOTTE_ANNULER' }}"
+        sequence:
+          - action: cocotte.annuler

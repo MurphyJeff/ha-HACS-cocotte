@@ -1,0 +1,83 @@
+# Vue Lovelace « Poulailler » : à coller dans un dashboard (Modifier > YAML brut > views).
+# Les entités s'appellent sensor.<nom du poulailler>_… (ici « Poulailler »).
+title: Poulailler
+path: poulailler
+icon: mdi:egg
+cards:
+  - type: horizontal-stack
+    cards:
+      - type: entity
+        entity: sensor.poulailler_oeufs_aujourd_hui
+        icon: mdi:egg
+      - type: entity
+        entity: sensor.poulailler_ponte
+        icon: mdi:chart-line
+      - type: entity
+        entity: sensor.poulailler_cout_par_oeuf
+        icon: mdi:cash
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Œufs ramassés
+        icon: mdi:egg-outline
+        tap_action:
+          action: perform-action
+          perform_action: cocotte.oeufs
+          data: {nombre: 1}
+          confirmation: {text: "+1 œuf ? (pour un ramassage groupé, utilise le service avec le nombre)"}
+      - type: button
+        name: Nouveau sac
+        icon: mdi:sack
+        tap_action:
+          action: perform-action
+          perform_action: cocotte.nouveau_sac
+          confirmation: {text: "Nouveau sac de grain ouvert ?"}
+      - type: button
+        name: Annuler
+        icon: mdi:undo
+        tap_action:
+          action: perform-action
+          perform_action: cocotte.annuler
+          confirmation: {text: "Annuler la dernière saisie ?"}
+  - type: entities
+    title: 🥚 Ponte
+    entities:
+      - sensor.poulailler_oeufs_7_jours
+      - sensor.poulailler_oeufs_30_jours
+      - sensor.poulailler_oeufs_de_la_saison
+      - sensor.poulailler_oeufs_au_total
+      - type: attribute
+        entity: sensor.poulailler_ponte
+        attribute: taux_de_ponte_pct
+        name: Taux de ponte (%)
+      - sensor.poulailler_poules
+  - type: entities
+    title: 🌾 Grain
+    entities:
+      - sensor.poulailler_grain_restant
+      - sensor.poulailler_autonomie_en_grain
+      - sensor.poulailler_prochain_sac_de_grain
+      - type: attribute
+        entity: sensor.poulailler_grain_restant
+        attribute: grammes_par_poule
+        name: Ration mesurée (g/poule/j)
+      - binary_sensor.poulailler_grain_bas
+  - type: entities
+    title: 💶 Dépenses et soins
+    entities:
+      - sensor.poulailler_depenses_de_la_saison
+      - sensor.poulailler_prochain_vermifuge
+      - binary_sensor.poulailler_vermifuge_a_faire
+  - type: statistics-graph
+    title: Œufs par jour
+    chart_type: bar
+    period: day
+    days_to_show: 30
+    stat_types: [change]
+    entities: [sensor.poulailler_oeufs_au_total]
+  - type: markdown
+    title: Journal
+    content: >
+      {% for e in state_attr('sensor.poulailler_journal', 'entrees') or [] %}
+      - {{ e.text }}
+      {% endfor %}
