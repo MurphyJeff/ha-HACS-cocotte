@@ -75,3 +75,19 @@ async def test_dashboard_entities_exist(hass: HomeAssistant) -> None:
     view = (pathlib.Path(__file__).parents[1] / "dashboard" / "cocotte_view.yaml").read_text()
     for eid in set(re.findall(r"\b(?:sensor|binary_sensor)\.poulailler_[a-z0-9_]+", view)):
         assert hass.states.get(eid) is not None, eid
+
+
+async def test_eggs_per_day_includes_backdated(hass: HomeAssistant) -> None:
+    from homeassistant.util import dt as dt_util
+
+    await _wizard(hass)
+    now = dt_util.now()
+    two_days_ago = (now - timedelta(days=2)).replace(hour=17, minute=0, second=0, microsecond=0)
+    await hass.services.async_call(DOMAIN, "oeufs", {"nombre": 4, "when": two_days_ago}, blocking=True)
+    await hass.services.async_call(DOMAIN, "oeufs", {"nombre": 1}, blocking=True)
+    await hass.async_block_till_done()
+    days = hass.states.get("sensor.poulailler_oeufs_30_jours").attributes["par_jour"]
+    assert len(days) == 30
+    assert days[-1] == {"jour": now.date().isoformat(), "oeufs": 1}
+    assert days[-3] == {"jour": two_days_ago.date().isoformat(), "oeufs": 4}
+    assert days[-2]["oeufs"] == 0

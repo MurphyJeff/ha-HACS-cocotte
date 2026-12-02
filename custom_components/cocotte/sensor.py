@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import timedelta
 import time
 from typing import Any
 
@@ -55,6 +56,18 @@ def _eggs(m: CocotteManager, t0: float) -> int:
     return _st(m).eggs_between(t0, time.time() + 1)
 
 
+def _per_day(m: CocotteManager, days: int) -> list[dict[str, Any]]:
+    """Eggs per local day, oldest first, from the journal (back-dated entries land on their day)."""
+    today = dt_util.now().date()
+    out = []
+    for i in range(days - 1, -1, -1):
+        day = today - timedelta(days=i)
+        t0 = dt_util.start_of_local_day(day).timestamp()
+        t1 = dt_util.start_of_local_day(day + timedelta(days=1)).timestamp()
+        out.append({"jour": day.isoformat(), "oeufs": _st(m).eggs_between(t0, t1)})
+    return out
+
+
 SENSORS: tuple[CocotteSensorDescription, ...] = (
     CocotteSensorDescription(
         key="eggs_today", translation_key="eggs_today", native_unit_of_measurement=EGGS,
@@ -68,6 +81,7 @@ SENSORS: tuple[CocotteSensorDescription, ...] = (
     CocotteSensorDescription(
         key="eggs_month", translation_key="eggs_month", native_unit_of_measurement=EGGS,
         value=lambda m: _eggs(m, time.time() - 30 * DAY),
+        attrs=lambda m: {"par_jour": _per_day(m, 30)},
     ),
     CocotteSensorDescription(
         key="eggs_season", translation_key="eggs_season", native_unit_of_measurement=EGGS,

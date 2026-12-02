@@ -68,13 +68,14 @@ cards:
       - sensor.poulailler_depenses_de_la_saison
       - sensor.poulailler_prochain_vermifuge
       - binary_sensor.poulailler_vermifuge_a_faire
-  - type: statistics-graph
+  - type: markdown
     title: Œufs par jour
-    chart_type: bar
-    period: day
-    days_to_show: 30
-    stat_types: [change]
-    entities: [sensor.poulailler_oeufs_au_total]
+    content: >
+      {% set j = ['lun','mar','mer','jeu','ven','sam','dim'] %}
+      {% for d in (state_attr('sensor.poulailler_oeufs_30_jours', 'par_jour') or [])[-10:] | reverse %}
+      {% set t = strptime(d.jour, '%Y-%m-%d') %}
+      - {{ j[t.weekday()] }} {{ t.strftime('%d/%m') }} · {{ '🥚' * d.oeufs if d.oeufs else '—' }} **{{ d.oeufs }}**
+      {% endfor %}
   - type: markdown
     title: Journal
     content: >
